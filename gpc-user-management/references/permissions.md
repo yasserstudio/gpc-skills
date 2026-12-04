@@ -4,42 +4,50 @@ Reference for permission values used with `gpc users invite` and `gpc users upda
 
 ## Developer-level permissions (`--role`)
 
-These apply across all apps in the developer account.
+These apply across all apps in the developer account. Values are Google's `DeveloperLevelPermission` enum; GPC sends them as given, so a wrong name gets Google's 400. There is no `ADMIN` value.
 
 | Permission | Description |
 |-----------|-------------|
-| `VIEW_APP_INFORMATION` | View app info, listings, and stats |
-| `VIEW_FINANCIAL_DATA` | View financial reports, revenue, pricing |
-| `MANAGE_ORDERS` | View and refund orders |
-| `MANAGE_STORE_PRESENCE` | Edit store listings, graphics, descriptions |
-| `MANAGE_PRODUCTION_RELEASES` | Create and manage production releases |
-| `MANAGE_TESTING` | Manage testing tracks and testers |
-| `MANAGE_POLICY_ISSUES` | View and respond to policy violations |
-| `MANAGE_DEEP_LINKS` | Configure deep links and app links |
+| `CAN_SEE_ALL_APPS` | See all apps in the account |
+| `CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL` | View app info, listings, stats |
+| `CAN_VIEW_FINANCIAL_DATA_GLOBAL` | View financial data and reports |
+| `CAN_VIEW_APP_QUALITY_GLOBAL` | View vitals and app quality |
+| `CAN_MANAGE_ORDERS_GLOBAL` | Manage orders and subscriptions |
+| `CAN_REPLY_TO_REVIEWS_GLOBAL` | Reply to reviews |
+| `CAN_MANAGE_PUBLIC_LISTING_GLOBAL` | Edit store listings |
+| `CAN_MANAGE_PUBLIC_APKS_GLOBAL` | Release to production |
+| `CAN_MANAGE_TRACK_APKS_GLOBAL` | Release to testing tracks |
+| `CAN_MANAGE_TRACK_USERS_GLOBAL` | Manage testers |
+| `CAN_MANAGE_DRAFT_APPS_GLOBAL` | Create and edit draft apps |
+| `CAN_MANAGE_APP_CONTENT_GLOBAL` | Manage policy declarations (App content) |
+| `CAN_MANAGE_DEEPLINKS_GLOBAL` | Manage deep links |
+| `CAN_MANAGE_PERMISSIONS_GLOBAL` | Manage users and permissions (admin) |
+| `CAN_EDIT_GAMES_GLOBAL`, `CAN_PUBLISH_GAMES_GLOBAL` | Play Games Services |
+| `CAN_CREATE_MANAGED_PLAY_APPS_GLOBAL`, `CAN_CHANGE_MANAGED_PLAY_SETTING_GLOBAL` | Managed Google Play |
 
-## Per-app permissions (`--grant`)
+## Per-app permissions (`--grant`, and `--permissions` on `gpc grants create|update`)
 
-These are scoped to a specific app. Format: `com.example.app:PERM1,PERM2`.
+Scoped to one app. Format for `--grant`: `com.example.app:PERM1,PERM2`. Values are Google's `AppLevelPermission` enum: the names above without `_GLOBAL`, plus `CAN_ACCESS_APP`, and without the account-only ones (see all apps, games, Managed Play):
 
-Per-app grants use the same permission constants as developer-level roles, but apply only to the specified app.
+`CAN_ACCESS_APP`, `CAN_VIEW_NON_FINANCIAL_DATA`, `CAN_VIEW_FINANCIAL_DATA`, `CAN_VIEW_APP_QUALITY`, `CAN_MANAGE_ORDERS`, `CAN_REPLY_TO_REVIEWS`, `CAN_MANAGE_PUBLIC_LISTING`, `CAN_MANAGE_PUBLIC_APKS`, `CAN_MANAGE_TRACK_APKS`, `CAN_MANAGE_TRACK_USERS`, `CAN_MANAGE_DRAFT_APPS`, `CAN_MANAGE_APP_CONTENT`, `CAN_MANAGE_DEEPLINKS`, `CAN_MANAGE_PERMISSIONS`.
 
 ### Examples
 
 ```bash
 # Developer-level: can view all apps' info
 gpc users invite user@example.com \
-  --role VIEW_APP_INFORMATION \
+  --role CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL \
   --developer-id 1234567890
 
 # Per-app: can manage releases only for com.example.app
 gpc users invite user@example.com \
-  --grant "com.example.app:MANAGE_PRODUCTION_RELEASES,MANAGE_TESTING" \
+  --grant "com.example.app:CAN_MANAGE_PUBLIC_APKS,CAN_MANAGE_TRACK_USERS" \
   --developer-id 1234567890
 
 # Mixed: view all apps, manage releases for one app
 gpc users invite user@example.com \
-  --role VIEW_APP_INFORMATION \
-  --grant "com.example.app:MANAGE_PRODUCTION_RELEASES" \
+  --role CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL \
+  --grant "com.example.app:CAN_MANAGE_PUBLIC_APKS" \
   --developer-id 1234567890
 ```
 
@@ -48,8 +56,8 @@ gpc users invite user@example.com \
 ```bash
 # Grant different permissions for different apps
 gpc users invite user@example.com \
-  --grant "com.example.app1:MANAGE_PRODUCTION_RELEASES" \
-  --grant "com.example.app2:VIEW_APP_INFORMATION,MANAGE_TESTING" \
+  --grant "com.example.app1:CAN_MANAGE_PUBLIC_APKS" \
+  --grant "com.example.app2:CAN_VIEW_NON_FINANCIAL_DATA,CAN_MANAGE_TRACK_USERS" \
   --developer-id 1234567890
 ```
 
@@ -59,7 +67,7 @@ gpc users invite user@example.com \
 
 ```bash
 gpc users invite reviewer@example.com \
-  --role VIEW_APP_INFORMATION \
+  --role CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL \
   --developer-id 1234567890
 ```
 
@@ -67,7 +75,7 @@ gpc users invite reviewer@example.com \
 
 ```bash
 gpc users invite finance@example.com \
-  --role VIEW_APP_INFORMATION VIEW_FINANCIAL_DATA MANAGE_ORDERS \
+  --role CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL CAN_VIEW_FINANCIAL_DATA_GLOBAL CAN_MANAGE_ORDERS_GLOBAL \
   --developer-id 1234567890
 ```
 
@@ -75,8 +83,8 @@ gpc users invite finance@example.com \
 
 ```bash
 gpc users invite qa@example.com \
-  --role VIEW_APP_INFORMATION MANAGE_TESTING \
-  --grant "com.example.app:MANAGE_PRODUCTION_RELEASES" \
+  --role CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL CAN_MANAGE_TRACK_USERS_GLOBAL \
+  --grant "com.example.app:CAN_MANAGE_PUBLIC_APKS" \
   --developer-id 1234567890
 ```
 
@@ -84,7 +92,7 @@ gpc users invite qa@example.com \
 
 ```bash
 gpc users invite manager@example.com \
-  --grant "com.example.app:VIEW_APP_INFORMATION,VIEW_FINANCIAL_DATA,MANAGE_ORDERS,MANAGE_STORE_PRESENCE,MANAGE_PRODUCTION_RELEASES,MANAGE_TESTING" \
+  --grant "com.example.app:CAN_VIEW_NON_FINANCIAL_DATA,CAN_VIEW_FINANCIAL_DATA,CAN_MANAGE_ORDERS,CAN_MANAGE_PUBLIC_LISTING,CAN_MANAGE_PUBLIC_APKS,CAN_MANAGE_TRACK_USERS" \
   --developer-id 1234567890
 ```
 

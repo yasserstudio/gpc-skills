@@ -3,7 +3,7 @@ name: gpc-user-management
 description: "Use when managing Google Play developer account users, permissions, grants, or testers. Make sure to use this skill whenever the user mentions gpc users, gpc testers, gpc grants, developer account permissions, user roles, invite user, remove user, permission grants, per-app permissions, per-app grants, standalone grants, tester groups, beta testers, internal testers, alpha testers, Google Group testers, tester CSV import, team management, access control, user audit — even if they don't explicitly say 'user management.' Also trigger when someone wants to invite team members to their Play Console, update permissions for existing users, manage per-app grants independently from users, manage who can test their app, import testers from a CSV file, or audit who has access to their developer account. For authentication setup, see gpc-setup. For release track management, see gpc-release-flow."
 compatibility: "GPC v0.9+. Requires authenticated GPC setup (see gpc-setup skill). User commands require developer account ID. Tester commands require an app with testing tracks configured. v0.9.87+ returns a consistent list --json envelope on grants/testers. v0.9.98+ required for users list/get (Google now rejects paginated users requests). Commands and flags checked against the GPC v1.1.0 command tree (gpc-skills v1.36.0)."
 metadata:
-  version: 0.14.0
+  version: 0.14.1
 ---
 
 # gpc-user-management
@@ -66,23 +66,23 @@ Invite a new user with developer-level permissions and optional per-app grants:
 ```bash
 # Invite with developer-level permissions
 gpc users invite user@example.com \
-  --role VIEW_APP_INFORMATION VIEW_FINANCIAL_DATA \
+  --role CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL CAN_VIEW_FINANCIAL_DATA_GLOBAL \
   --developer-id 1234567890
 
 # Invite with per-app grants
 gpc users invite user@example.com \
-  --grant "com.example.app:VIEW_APP_INFORMATION,MANAGE_TESTING" \
+  --grant "com.example.app:CAN_VIEW_NON_FINANCIAL_DATA,CAN_MANAGE_TRACK_USERS" \
   --developer-id 1234567890
 
 # Combine developer-level and per-app permissions
 gpc users invite user@example.com \
-  --role VIEW_APP_INFORMATION \
-  --grant "com.example.app:MANAGE_PRODUCTION_RELEASES" \
+  --role CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL \
+  --grant "com.example.app:CAN_MANAGE_PUBLIC_APKS" \
   --developer-id 1234567890
 
 # Preview first
 gpc users invite user@example.com \
-  --role VIEW_APP_INFORMATION \
+  --role CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL \
   --developer-id 1234567890 \
   --dry-run
 ```
@@ -96,17 +96,17 @@ gpc users invite user@example.com \
 ```bash
 # Update developer-level permissions
 gpc users update user@example.com \
-  --role VIEW_APP_INFORMATION VIEW_FINANCIAL_DATA MANAGE_ORDERS \
+  --role CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL CAN_VIEW_FINANCIAL_DATA_GLOBAL CAN_MANAGE_ORDERS_GLOBAL \
   --developer-id 1234567890
 
 # Update per-app grants
 gpc users update user@example.com \
-  --grant "com.example.app:MANAGE_PRODUCTION_RELEASES,MANAGE_TESTING" \
+  --grant "com.example.app:CAN_MANAGE_PUBLIC_APKS,CAN_MANAGE_TRACK_USERS" \
   --developer-id 1234567890
 
 # Preview changes
 gpc users update user@example.com \
-  --role VIEW_APP_INFORMATION \
+  --role CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL \
   --developer-id 1234567890 \
   --dry-run
 ```
@@ -169,13 +169,13 @@ gpc grants list user@example.com --developer-id 1234567890
 # Create a new per-app grant
 gpc grants create user@example.com \
   --package com.example.app \
-  --permissions MANAGE_PRODUCTION_RELEASES,VIEW_APP_INFORMATION \
+  --permissions CAN_MANAGE_PUBLIC_APKS,CAN_VIEW_NON_FINANCIAL_DATA \
   --developer-id 1234567890
 
 # Update existing grant permissions
 gpc grants update user@example.com \
   --package com.example.app \
-  --permissions VIEW_APP_INFORMATION \
+  --permissions CAN_VIEW_NON_FINANCIAL_DATA \
   --developer-id 1234567890
 
 # Remove a per-app grant (revokes app-specific access)

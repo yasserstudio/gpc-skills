@@ -79,6 +79,7 @@ A 403 on `gpc vitals` or `gpc anomalies list` means the Play Developer Reporting
 | `VERSION_CODE_CONFLICT` | Version code exists | Increment versionCode |
 | `RELEASE_NOT_FOUND` | No release on track | Check with `gpc releases status` |
 | `RELEASES_USAGE_ERROR` | Rollout outside 1-100 | `--rollout` and `--to` are percentages (1-100): `--rollout 10`, not `0.1` |
+| `RELEASE_STATUS_CONFLICT` | `--status` conflicts with `--rollout` (exit 2, v1.2.1+, before any upload) | Drop `--status`: a partial rollout is sent as `inProgress`, `--rollout 100` as `completed` |
 | `PROMOTE_NO_SOURCE` | Source track empty | Upload to source track first |
 | `EDIT_CONFLICT` | Another edit is open | Only one edit at a time |
 

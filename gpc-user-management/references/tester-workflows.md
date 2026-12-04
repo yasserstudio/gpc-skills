@@ -96,7 +96,7 @@ Typical team onboarding sequence:
 ```bash
 # 1. Invite user to developer account with permissions
 gpc users invite newdev@example.com \
-  --role VIEW_APP_INFORMATION MANAGE_TESTING \
+  --role CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL CAN_MANAGE_TRACK_USERS_GLOBAL \
   --developer-id 1234567890
 
 # 2. Add them as internal tester

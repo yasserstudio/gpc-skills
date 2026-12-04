@@ -3,7 +3,7 @@ name: gpc-setup
 description: "Use when setting up GPC (Google Play Console CLI): authentication with service accounts or Application Default Credentials (ADC); configuration files (.gpcrc.json, env vars, XDG paths); auth profiles; running gpc doctor; troubleshooting auth errors. Make sure to use this skill whenever the user mentions gpc auth, gpc setup, service account setup, gpc config, gpc doctor, GPC_SERVICE_ACCOUNT, gpc auth login, gpc auth clear-cache, token cache, Google Play API credentials, Play Console authentication, download bulk reports permission, reports bucket access, GPC_REPORTS_BUCKET, or wants to install/configure GPC — even if they don't explicitly say 'setup.' Also trigger when someone is troubleshooting auth failures, token expiration, or proxy/network configuration for GPC."
 compatibility: "GPC v0.9.82+. Requires Node.js 20.18.1+ (GPC v1.0.1+), pnpm 9+ (for development). npm for installation. v0.9.93+ adds gpc auth clear-cache, the doctor reports-bucket check, and the bulk-reports account permission needed by gpc reports. v0.9.95+ creates and updates profiles via auth login --profile (previously silently ignored). v0.9.96+ grows gpc verify checklist to 11 items and makes every item promptable. v0.9.98+ honors NO_PROXY and fails closed when a configured proxy cannot be applied. On GPC v1.0.0 the output config key defaults to table, in a pipe and in CI alike. Commands and flags checked against the GPC v1.1.0 command tree (gpc-skills v1.36.0)."
 metadata:
-  version: 1.11.0
+  version: 1.11.1
 ---
 
 # GPC Setup
@@ -231,7 +231,7 @@ Checks (23 total):
 - DNS resolution (androidpublisher + playdeveloperreporting)
 - Authentication valid
 - API connectivity (access token obtained)
-- Developer verification deadline (September 30, 2026)
+- Developer verification timeline (enforced in four countries since September 30, 2026; global from January 2027; register apps by March 1, 2027)
 - Stale cache warning (>7 days)
 - Shell completion detection (bash/zsh)
 - API quota proximity: warns if daily or per-minute usage exceeds 80% (v0.9.71+)
@@ -268,7 +268,7 @@ Google's Android developer verification enforcement begins September 2026 for BR
 `gpc verify checklist` scores 11 readiness items (v0.9.96+): 4 auto-detected from the account and the app (Play Console account active, app reachable via the API, at least one bundle uploaded, Play App Signing enrolled), and 7 that GPC cannot detect. As of v0.9.96 **every one of those 7 is answerable at the prompt**:
 
 - Identity verification completed in Play Console
-- The September 30, 2026 enforcement timeline reviewed (Brazil, Indonesia, Singapore, Thailand)
+- The enforcement timeline reviewed (Brazil, Indonesia, Singapore, Thailand since September 30, 2026; global rollout from January 2027; apps registered by March 1, 2027)
 - Auto-registration results reviewed
 - Every app on the account registered in Play Console (the July 15, 2026 mandate)
 - The **February 2027 memory and DEX optimization quality requirements** reviewed (new in v0.9.96)

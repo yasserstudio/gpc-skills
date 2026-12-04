@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.37.1 -- 2026-12-04
+
+Patch: syncs the skills with GPC v1.2.1, which makes `--rollout 100` work and moves developer verification to a global rollout.
+
+### Updated Skills
+
+- **gpc-user-management** (0.14.0 -> 0.14.1) -- Role and grant examples use Google's real permission names (`CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL`, `CAN_MANAGE_PUBLIC_APKS` and the rest). The old names (`VIEW_APP_INFORMATION`, `MANAGE_TESTING`, ...) never existed, so Google answered with a 400. `references/permissions.md` lists both enums in full.
+- **gpc-release-flow** (1.13.0 -> 1.13.1) -- Failure modes: `RELEASE_STATUS_CONFLICT` for a `--status` that conflicts with `--rollout`, and the `--rollout 100` fix in v1.2.1.
+- **gpc-troubleshooting** (0.28.0 -> 0.28.1) -- Error catalog adds `RELEASE_STATUS_CONFLICT` (exit 2, caught before upload).
+- **gpc-preflight** (1.8.1 -> 1.8.2), **gpc-setup** (1.11.0 -> 1.11.1), **gpc-security** (0.19.0 -> 0.19.1) -- Developer verification: enforced in four countries since September 30, 2026, global from January 2027, every app registered by March 1, 2027. gpc-security also names the action's current pinned default (GPC 1.2.1 as of action v1.1.9), and its eval no longer expects an OS keychain, which GPC does not use.
+
 ## v1.37.0 -- 2026-11-22
 
 Minor: syncs the skills with GPC v1.2.0, which adds subscription retention offers and makes six subscriber-changing commands ask for `--yes` in CI.

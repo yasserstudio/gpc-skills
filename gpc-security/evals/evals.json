@@ -20,7 +20,7 @@
       "expected_output": "Explains credential storage locations, security model, and audit logging",
       "files": [],
       "expectations": [
-        "Lists all storage locations: OS keychain, ~/.cache/gpc/tokens/, ~/.config/gpc/",
+        "Lists all storage locations: ~/.cache/gpc/tokens/, ~/.config/gpc/, and states that GPC does not use the OS keychain",
         "Explains that .gpcrc.json never contains secrets",
         "Describes the audit log at ~/.config/gpc/audit.log with JSON Lines format",
         "Mentions automatic secrets redaction in all output",

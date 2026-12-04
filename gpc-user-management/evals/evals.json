@@ -7,8 +7,8 @@
       "expected_output": "Shows how to invite with mixed developer-level and per-app permissions, then add as tester",
       "files": [],
       "expectations": [
-        "Uses gpc users invite qa@example.com with --role VIEW_APP_INFORMATION MANAGE_TESTING",
-        "Uses --grant com.widgetco.app:MANAGE_PRODUCTION_RELEASES for per-app permission",
+        "Uses gpc users invite qa@example.com with --role CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL CAN_MANAGE_TRACK_USERS_GLOBAL",
+        "Uses --grant com.widgetco.app:CAN_MANAGE_PUBLIC_APKS for per-app permission",
         "Includes --developer-id 9876543210",
         "Shows gpc testers add qa@example.com --track internal",
         "Mentions the 48-hour propagation delay for permissions"
