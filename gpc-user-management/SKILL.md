@@ -1,9 +1,9 @@
 ---
 name: gpc-user-management
 description: "Use when managing Google Play developer account users, permissions, grants, or testers. Make sure to use this skill whenever the user mentions gpc users, gpc testers, gpc grants, developer account permissions, user roles, invite user, remove user, permission grants, per-app permissions, per-app grants, standalone grants, tester groups, beta testers, internal testers, alpha testers, Google Group testers, tester CSV import, team management, access control, user audit — even if they don't explicitly say 'user management.' Also trigger when someone wants to invite team members to their Play Console, update permissions for existing users, manage per-app grants independently from users, manage who can test their app, import testers from a CSV file, or audit who has access to their developer account. For authentication setup, see gpc-setup. For release track management, see gpc-release-flow."
-compatibility: "GPC v0.9+. Requires authenticated GPC setup (see gpc-setup skill). User commands require developer account ID. Tester commands require an app with testing tracks configured. v0.9.87+ returns a consistent list --json envelope on grants/testers. v0.9.98+ required for users list/get (Google now rejects paginated users requests). Commands and flags checked against the GPC v1.1.0 command tree (gpc-skills v1.36.0)."
+compatibility: "GPC v0.9+. Requires authenticated GPC setup (see gpc-setup skill). User commands require developer account ID. Tester commands require an app with testing tracks configured. v0.9.87+ returns a consistent list --json envelope on grants/testers. v0.9.98+ required for users list/get (Google now rejects paginated users requests). v1.3.0+ types CAN_VIEW_CONNECTED_APPS_GLOBAL / CAN_EDIT_CONNECTED_APPS_GLOBAL. Commands and flags checked against the GPC v1.3.0 command tree (gpc-skills v1.38.0)."
 metadata:
-  version: 0.14.1
+  version: 0.15.0
 ---
 
 # gpc-user-management

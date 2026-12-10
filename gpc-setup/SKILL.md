@@ -1,9 +1,9 @@
 ---
 name: gpc-setup
 description: "Use when setting up GPC (Google Play Console CLI): authentication with service accounts or Application Default Credentials (ADC); configuration files (.gpcrc.json, env vars, XDG paths); auth profiles; running gpc doctor; troubleshooting auth errors. Make sure to use this skill whenever the user mentions gpc auth, gpc setup, service account setup, gpc config, gpc doctor, GPC_SERVICE_ACCOUNT, gpc auth login, gpc auth clear-cache, token cache, Google Play API credentials, Play Console authentication, download bulk reports permission, reports bucket access, GPC_REPORTS_BUCKET, or wants to install/configure GPC — even if they don't explicitly say 'setup.' Also trigger when someone is troubleshooting auth failures, token expiration, or proxy/network configuration for GPC."
-compatibility: "GPC v0.9.82+. Requires Node.js 20.18.1+ (GPC v1.0.1+), pnpm 9+ (for development). npm for installation. v0.9.93+ adds gpc auth clear-cache, the doctor reports-bucket check, and the bulk-reports account permission needed by gpc reports. v0.9.95+ creates and updates profiles via auth login --profile (previously silently ignored). v0.9.96+ grows gpc verify checklist to 11 items and makes every item promptable. v0.9.98+ honors NO_PROXY and fails closed when a configured proxy cannot be applied. On GPC v1.0.0 the output config key defaults to table, in a pipe and in CI alike. Commands and flags checked against the GPC v1.1.0 command tree (gpc-skills v1.36.0)."
+compatibility: "GPC v0.9.82+. Requires Node.js 20.18.1+ (GPC v1.0.1+), pnpm 9+ (for development). npm for installation. v0.9.93+ adds gpc auth clear-cache, the doctor reports-bucket check, and the bulk-reports account permission needed by gpc reports. v0.9.95+ creates and updates profiles via auth login --profile (previously silently ignored). v0.9.96+ grows gpc verify checklist to 11 items and makes every item promptable. v0.9.98+ honors NO_PROXY and fails closed when a configured proxy cannot be applied. On GPC v1.0.0 the output config key defaults to table, in a pipe and in CI alike. v1.3.0+ `verify checklist` has 14 items (trader status, adaptive quality, foldable screenshots). Commands and flags checked against the GPC v1.3.0 command tree (gpc-skills v1.38.0)."
 metadata:
-  version: 1.11.1
+  version: 1.12.0
 ---
 
 # GPC Setup
@@ -265,17 +265,20 @@ gpc verify checklist    # Interactive readiness walkthrough
 
 Google's Android developer verification enforcement begins September 2026 for BR, ID, SG, TH. `gpc doctor` includes this as check #20.
 
-`gpc verify checklist` scores 11 readiness items (v0.9.96+): 4 auto-detected from the account and the app (Play Console account active, app reachable via the API, at least one bundle uploaded, Play App Signing enrolled), and 7 that GPC cannot detect. As of v0.9.96 **every one of those 7 is answerable at the prompt**:
+`gpc verify checklist` scores 14 readiness items (v1.3.0+; 11 in v0.9.96 to v1.2.x): 4 auto-detected from the account and the app (Play Console account active, app reachable via the API, at least one bundle uploaded, Play App Signing enrolled), and 10 that GPC cannot detect. **Every one of those 10 is answerable at the prompt**:
 
 - Identity verification completed in Play Console
 - The enforcement timeline reviewed (Brazil, Indonesia, Singapore, Thailand since September 30, 2026; global rollout from January 2027; apps registered by March 1, 2027)
 - Auto-registration results reviewed
 - Every app on the account registered in Play Console (the July 15, 2026 mandate)
-- The **February 2027 memory and DEX optimization quality requirements** reviewed (new in v0.9.96)
+- **Trader status declared** in Play Console by **February 1, 2027**, required of every developer worldwide (non-trader if you do not distribute in the EEA or the UK); missing it may block updates and remove apps globally (new in v1.3.0)
+- The **February 15, 2027 memory and DEX optimization quality requirements** reviewed (new in v0.9.96)
 - **Zero-Tap Sign-In** implemented via the Android Restore Credentials API, required **April 2027**; games are currently exempt (new in v0.9.96)
+- **Adaptive quality Tier 3 on foldables**, required **April 2027** (games: Tier 3 on large screens and foldables from August 2027; target API 37 from August 2027) (new in v1.3.0)
+- **3 foldable screenshots** in addition to the 2 phone screenshots, required **April 2027** (games: 3 foldable + 1 phone) (new in v1.3.0)
 - Additional signing keys used outside Play registered
 
-Each item reports `✓` (done), `✗` (action needed), or `?` (not auto-detectable and unanswered). A manual item only becomes `✓` or `✗` once you answer its prompt, so under `--no-interactive`, `--json`, or CI all 7 stay at `?` -- run it interactively when you want a real score.
+Each item reports `✓` (done), `✗` (action needed), or `?` (not auto-detectable and unanswered). A manual item only becomes `✓` or `✗` once you answer its prompt, so under `--no-interactive`, `--json`, or CI all 10 stay at `?` -- run it interactively when you want a real score.
 
 ### 5b) Browse documentation from CLI (v0.9.64+ embedded docs)
 

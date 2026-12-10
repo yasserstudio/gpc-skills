@@ -1,9 +1,9 @@
 ---
 name: gpc-release-flow
 description: "Use when uploading, releasing, promoting, or managing rollouts on Google Play. Make sure to use this skill whenever the user mentions gpc releases, upload AAB, upload APK, staged rollout, promote to production, halt rollout, gpc publish, release notes, track management, internal testing, beta release, production rollout, version code, rollout percentage, or wants to ship an Android app to any Play Store track. Also trigger when someone asks about the Google Play edit lifecycle, release validation, or how to do a phased rollout — even if they don't mention GPC by name. For metadata and listings, see gpc-metadata-sync. For CI/CD integration, see gpc-ci-integration."
-compatibility: "GPC v0.9.82+. Requires authenticated GPC setup (see gpc-setup skill). For private-app publishing to Managed Google Play, see gpc-enterprise (v0.9.56+). v0.9.87+ returns a consistent list --json envelope on tracks list. v0.9.94+ reports incomplete App content declarations as API_DECLARATION_REQUIRED instead of a permissions error. v0.9.96+ adds device-tiers create --allow-unknown-devices. Commands and flags checked against the GPC v1.1.0 command tree (gpc-skills v1.36.0)."
+compatibility: "GPC v0.9.82+. Requires authenticated GPC setup (see gpc-setup skill). For private-app publishing to Managed Google Play, see gpc-enterprise (v0.9.56+). v0.9.87+ returns a consistent list --json envelope on tracks list. v0.9.94+ reports incomplete App content declarations as API_DECLARATION_REQUIRED instead of a permissions error. v0.9.96+ adds device-tiers create --allow-unknown-devices. v1.3.0+ for `publish --copy-notes-from` and `tracks update --file` full-rollout handling. Commands and flags checked against the GPC v1.3.0 command tree (gpc-skills v1.38.0)."
 metadata:
-  version: 1.13.1
+  version: 1.14.0
 ---
 
 # GPC Release Flow
@@ -75,6 +75,12 @@ Multi-language release notes from directory:
 ```bash
 gpc publish app-release.aab --track beta --notes-dir ./release-notes/
 # Falls back to default.txt when a locale-specific file is missing (v0.9.70+)
+```
+
+Reuse the notes of the latest release on another track, in every language (v1.3.0+; same as `releases upload --copy-notes-from`):
+```bash
+gpc publish app-release.aab --track production --copy-notes-from beta
+# Cannot be combined with --notes, --notes-dir or --notes-from-git (exit 2)
 ```
 
 #### B) Step-by-step release
@@ -353,6 +359,14 @@ gpc tracks create my-custom-track
 
 Uses `edits.tracks.create` under the hood. After creation, use the custom track name in any `--track` flag.
 
+#### Update a track from a JSON file
+
+```bash
+gpc tracks update production --file track.json
+```
+
+`track.json` holds the `releases` array. v1.3.0+ applies the same rollout rules as `releases upload --rollout`: `"userFraction": 1` is sent as a full `completed` release (Google rejects a fraction of 1), a staged fraction with no `status` becomes `inProgress`, and a numeric string fraction is read as a number. A conflicting status (`RELEASE_STATUS_CONFLICT`), a fraction outside 0 to 1 (`RELEASE_INVALID_FRACTION`) or a release without `versionCodes` (`TRACK_MISSING_VERSION_CODES`) exits 2 before any edit is opened.
+
 ### 6) Preview with dry-run
 
 All write operations support `--dry-run`:
@@ -404,6 +418,7 @@ Disable with `--no-interactive` or `GPC_NO_INTERACTIVE=1`.
 | `API_DECLARATION_REQUIRED` | A Play Console App content declaration is incomplete (v0.9.94+) | Complete it under Policy > App content. Read the message: GPC quotes Google, which names the exact declaration. Not a permissions problem |
 | `RELEASE_STATUS_CONFLICT` (exit 2) | `--status` conflicts with `--rollout`: `completed` or `draft` with a partial rollout, or `inProgress` at 100 (v1.2.1+) | Drop `--status`: a partial `--rollout` is sent as `inProgress`, `--rollout 100` as `completed`. Nothing is uploaded before this check |
 | `--rollout 100` rejected by Google | GPC before v1.2.1 sent a fraction of 1.0 | Upgrade to v1.2.1+, or omit `--rollout` for a full release |
+| `tracks update --file` with `"userFraction": 1` rejected (400) | GPC before v1.3.0 sent it as-is | Upgrade to v1.3.0+, or remove `userFraction` and set `"status": "completed"` |
 | `API_INSUFFICIENT_PERMISSIONS` on a service account you believe is correct | On GPC **before** v0.9.94 this was often an App content declaration, misreported | Upgrade, or check Policy > App content before changing any roles |
 
 #### Commit rejection: reviewPending and nextStep (v0.9.79+)

@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.38.0 -- 2026-12-10
+
+Minor: syncs the skills with GPC v1.3.0, which adds plan transitions, four preflight rules, three readiness checklist items and a pinned `gpc install-skills`.
+
+### Updated Skills
+
+- **gpc-monetization** (0.21.0 -> 0.22.0) -- Plan transitions (student plans): the experimental `purchases subscription schedule-transition` with its required `--mode tentative|definite`, the 30 to 397 day window (`--effective-after` or `--in-days`), the pre-check codes and the RTDN type 21 meanings. `cancel-transition` only cancels a tentative transition. External transactions need the Manage orders and subscriptions permission.
+- **gpc-preflight** (1.8.2 -> 1.9.0) -- New rules: `size-dex-optimization` (DEX above 10 MB, Google's February 15, 2027 requirement; warning without an R8 mapping file), `targetSdk-api37-upcoming`, `large-screen-restrictions-ignored` and `policy-manage-contacts-declaration`.
+- **gpc-setup** (1.11.1 -> 1.12.0) -- `gpc verify checklist` has 14 items: trader status (February 1, 2027), adaptive quality Tier 3 on foldables and 3 foldable screenshots (April 2027), and the memory/DEX date moved to February 15, 2027.
+- **gpc-release-flow** (1.13.1 -> 1.14.0) -- `publish --copy-notes-from <track>`, and `tracks update --file` sends `"userFraction": 1` as a full release, with its exit-2 checks.
+- **gpc-troubleshooting** (0.28.1 -> 0.29.0) -- Error catalog adds the plan transition codes (`TRANSITION_*`), the skills install codes (`SKILLS_*`, `GIT_NOT_FOUND`, `SKILL_NOT_FOUND`), `RELEASE_INVALID_FRACTION` and `TRACK_MISSING_VERSION_CODES`.
+- **gpc-security** (0.19.1 -> 0.20.0) -- `gpc install-skills` runs `git` against one pinned commit instead of `npx skills add`; the env allowlist and the supply-chain checks are described as built.
+- **gpc-user-management** (0.14.1 -> 0.15.0) -- `CAN_SEE_ALL_APPS` and `CAN_ACCESS_APP` are marked deprecated by Google; the connected-apps permissions are listed.
+- **gpc-vitals-monitoring** (1.14.0 -> 1.14.1) -- The memory requirement date is February 15, 2027.
+
 ## v1.37.1 -- 2026-12-04
 
 Patch: syncs the skills with GPC v1.2.1, which makes `--rollout 100` work and moves developer verification to a global rollout.

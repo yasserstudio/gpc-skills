@@ -1,9 +1,9 @@
 ---
 name: gpc-monetization
-description: "Use when managing in-app purchases, subscriptions, pricing, or Real-Time Developer Notifications in Google Play. Make sure to use this skill whenever the user mentions gpc subscriptions, gpc iap, gpc purchases, gpc pricing, gpc rtdn, in-app products, base plans, subscription offers, one-time products, consumable products, purchase verification, purchase acknowledgement, purchase token, subscription cancellation, subscription deferral, voided purchases, refunds, regional pricing, currency conversion, price migration, SKU management, monetization, revenue, billing, subscription analytics, churn, trial conversion, subscriber count, RTDN, Real-Time Developer Notifications, Pub/Sub notifications, subscription events, purchase events — even if they don't explicitly say 'monetization.' Also trigger when someone wants to create or update subscriptions, manage base plan lifecycle (activate/deactivate), set up introductory offers, verify server-side purchases, handle refunds, convert prices across regions, sync IAP products from files, migrate subscribers to new prices, view subscription analytics, decode Pub/Sub notification payloads, create retention offers for subscribers who start to cancel (retention offer, win-back discount, cancellation offer, retentionRule, retentionPerUserRule, target-offer, untarget-offer, plan transition, SUBSCRIPTION_PLAN_TRANSITION_UPDATED, cancel-transition), respond to a chargeback dispute (chargeback, pending refund review, pendingRefundReviewNotification, pendingRefundToken, gpc purchases orders review-refund), or check RTDN topic configuration. For release management, see gpc-release-flow. For CI automation, see gpc-ci-integration."
-compatibility: "GPC v0.9.82+. Requires authenticated GPC setup (see gpc-setup skill). Subscriptions and IAP require products configured in Google Play Console. v0.9.84+ sends --regions-version to the API on subscription/OTP writes. v0.9.96+ fixes one-time-products create/update and the four single-offer commands (which now require --purchase-option), and adds gpc purchases orders review-refund for chargeback disputes. v0.9.99+ for external transaction refunds (required refund time/ID) and typed game reward / external content link fields. v1.0.0-rc.1+ requires --yes for refunds and revocations in non-interactive runs (CONFIRMATION_REQUIRED, exit 2). v1.2.0+ for retention offers from flags (`offers create --retention`), `offers template retention`, `purchases subscription target-offer/untarget-offer` and the experimental `cancel-transition`. Commands and flags checked against the GPC v1.2.0 command tree (gpc-skills v1.37.0)."
+description: "Use when managing in-app purchases, subscriptions, pricing, or Real-Time Developer Notifications in Google Play. Make sure to use this skill whenever the user mentions gpc subscriptions, gpc iap, gpc purchases, gpc pricing, gpc rtdn, in-app products, base plans, subscription offers, one-time products, consumable products, purchase verification, purchase acknowledgement, purchase token, subscription cancellation, subscription deferral, voided purchases, refunds, regional pricing, currency conversion, price migration, SKU management, monetization, revenue, billing, subscription analytics, churn, trial conversion, subscriber count, RTDN, Real-Time Developer Notifications, Pub/Sub notifications, subscription events, purchase events — even if they don't explicitly say 'monetization.' Also trigger when someone wants to create or update subscriptions, manage base plan lifecycle (activate/deactivate), set up introductory offers, verify server-side purchases, handle refunds, convert prices across regions, sync IAP products from files, migrate subscribers to new prices, view subscription analytics, decode Pub/Sub notification payloads, create retention offers for subscribers who start to cancel (retention offer, win-back discount, cancellation offer, retentionRule, retentionPerUserRule, target-offer, untarget-offer, plan transition, SUBSCRIPTION_PLAN_TRANSITION_UPDATED, cancel-transition), schedule a student-plan or transition-plan move (schedule-transition, transitionTargetConfig, tentative or definite transition), respond to a chargeback dispute (chargeback, pending refund review, pendingRefundReviewNotification, pendingRefundToken, gpc purchases orders review-refund), or check RTDN topic configuration. For release management, see gpc-release-flow. For CI automation, see gpc-ci-integration."
+compatibility: "GPC v0.9.82+. Requires authenticated GPC setup (see gpc-setup skill). Subscriptions and IAP require products configured in Google Play Console. v0.9.84+ sends --regions-version to the API on subscription/OTP writes. v0.9.96+ fixes one-time-products create/update and the four single-offer commands (which now require --purchase-option), and adds gpc purchases orders review-refund for chargeback disputes. v0.9.99+ for external transaction refunds (required refund time/ID) and typed game reward / external content link fields. v1.0.0-rc.1+ requires --yes for refunds and revocations in non-interactive runs (CONFIRMATION_REQUIRED, exit 2). v1.2.0+ for retention offers from flags (`offers create --retention`), `offers template retention`, `purchases subscription target-offer/untarget-offer` and the experimental `cancel-transition`. v1.3.0+ for the experimental `purchases subscription schedule-transition` (plan transitions). Commands and flags checked against the GPC v1.3.0 command tree (gpc-skills v1.38.0)."
 metadata:
-  version: 0.21.0
+  version: 0.22.0
 ---
 
 # gpc-monetization
@@ -178,7 +178,24 @@ Rules GPC checks locally before sending (all problems listed at once, exit 2): `
 
 Per-user targeting is stored by Google until untargeted or 60 days after expiry, does not carry over to a new purchase token, and both calls are idempotent. The offer must have been activated at least once.
 
-After acceptance: RTDN `SUBSCRIPTION_PLAN_TRANSITION_UPDATED` (type 21) arrives, the purchase token is unchanged (nothing to acknowledge), and `gpc purchases subscription get <token>` shows a `planTransition` row (`lineItems[].autoRenewingPlan.planTransitionDetails` in JSON). The discount starts at the next renewal (RTDN type 2). `gpc purchases subscription cancel-transition <token> --product-id <id>` cancels a pending transition and is **experimental** (outside the semver promise).
+After acceptance: RTDN `SUBSCRIPTION_PLAN_TRANSITION_UPDATED` (type 21) arrives, the purchase token is unchanged (nothing to acknowledge), and `gpc purchases subscription get <token>` shows a `planTransition` row (`lineItems[].autoRenewingPlan.planTransitionDetails` in JSON). The discount starts at the next renewal (RTDN type 2). `gpc purchases subscription cancel-transition <token> --product-id <id>` cancels a pending transition and is **experimental** (outside the semver promise). Only tentative transitions can be cancelled, and only until Play creates the renewal order (about 24 to 48 hours before). Google's guide: https://developer.android.com/google/play/billing/subscription-transition-plans
+
+### Plan transitions (student plans, v1.3.0+, experimental)
+
+A base plan names a target in `transitionTargetConfig` (in the JSON for `gpc subscriptions create --file` or `gpc subscriptions update --file --update-mask basePlans`); it applies only to purchases made after it was set. Both plans auto-renewing, same app, same billing period, target sells in every source region; not supported in India, Israel, Korea, Romania.
+
+```bash
+gpc purchases subscription schedule-transition <token> \
+  --product-id student_subscription --mode tentative --in-days 365 --app com.example.app
+```
+
+- `--mode tentative|definite` is required (no default). Definite can never be cancelled.
+- Exactly one of `--effective-after <rfc3339>` or `--in-days <n>`; must be 30 to 397 days ahead. Google moves the plan at the first renewal on or after it.
+- GPC pre-reads the purchase: `TRANSITION_TARGET_MISSING`, `TRANSITION_ALREADY_SCHEDULED`, `TRANSITION_ALREADY_COMPLETED` (exit 4); local input errors exit 2. Stale `--etag` -> `TRANSITION_PRECONDITION_FAILED`.
+- Non-interactive needs `--yes`; `--dry-run` prints time, mode, target and a token prefix only.
+- Re-verified subscriber: `cancel-transition` then `schedule-transition` again. One transition per purchase lifetime.
+- RTDN 21 on schedule, 30-day notice (state SCHEDULED -> IN_PROGRESS, price appears) and cancel; the move itself is type 2 with the same token. Offer phases still running are forfeited.
+- Guide: https://yasserstudio.github.io/gpc/guide/plan-transitions
 
 Google picks one offer per cancellation: per-user over cohort, then highest discount %, then lowest price, then alphabetically last offer ID. Full guide: https://yasserstudio.github.io/gpc/guide/retention-offers
 
@@ -288,6 +305,7 @@ gpc ext-txn refund order-1001 --full
 gpc ext-txn refund order-1001 --partial-amount 4990000 --currency EUR --refund-id order-1001-r1
 ```
 
+- Permission: Google requires **Manage orders and subscriptions** for every ext-txn call (create, get, refund): `CAN_MANAGE_ORDERS_GLOBAL` on the account or `CAN_MANAGE_ORDERS` per app (`gpc grants create <sa-email> --package com.example.app --permissions CAN_MANAGE_ORDERS`). Source: developer.android.com/google/play/billing/outside-gpb-backend#configure-permissions.
 - Refunds need GPC v0.9.99+: earlier versions never sent Google's required `refundTime` (and partial `refundId`), so Google rejected them. `--refund-time <RFC 3339 with zone>` overrides "now"; future times are refused. Bad options exit 2 with `EXT_TXN_REFUND_INVALID` before anything is sent, and the prompt states the amount.
 - `--partial-amount` is pre-tax **micros** (4990000 = 4.99), not major units.
 - From v1.0.0-rc.1 a refund without a terminal needs `--yes`, or it exits 2 with `CONFIRMATION_REQUIRED`.
@@ -506,7 +524,7 @@ Notification types include: `SUBSCRIPTION_PURCHASED`, `SUBSCRIPTION_CANCELED`, `
 
 > **New in v0.9.96:** `gpc rtdn decode` recognises `pendingRefundReviewNotification` (a chargeback sent for your review) and surfaces its `orderId` and `pendingRefundToken` -- the full token is printed only with `--output json`. It also no longer crashes on a partial chargeback notification. Answer within 24 hours with `gpc purchases orders review-refund` (section 5F).
 
-> **v1.2.0:** `SUBSCRIPTION_PLAN_TRANSITION_UPDATED` (type 21) means a subscriber accepted a retention offer or another plan transition is pending. Read it with `gpc purchases subscription get <token>` (the `planTransition` row). See "Retention offers" in section 3.
+> **v1.2.0:** `SUBSCRIPTION_PLAN_TRANSITION_UPDATED` (type 21) means a subscriber accepted a retention offer, or a transition-plan transition (for example a student plan) was scheduled, entered its 30-day notice window, or was cancelled. It is not sent when the transition takes effect (that is a type 2 renewal). Read it with `gpc purchases subscription get <token>` (the `planTransition` row). See "Retention offers" in section 3.
 
 ### 7. Subscription analytics
 

@@ -101,7 +101,7 @@ GPC auto-detects which format is provided.
 
 ## Subprocess env isolation
 
-When GPC spawns subprocesses (e.g., `gpc install-skills` running `npx skills add`), it does not pass through `process.env`. Instead it builds an explicit `safeEnv` object containing only an allowlist of non-sensitive keys: `PATH`, `HOME`, `USER`, `SHELL`, `TMPDIR`, `LANG`, `LC_ALL`, `NODE_ENV`, `NODE_PATH`, `NODE_OPTIONS`, `NODE_EXTRA_CA_CERTS`, `npm_config_registry`, `npm_config_cache`, and proxy variables.
+When GPC spawns subprocesses (e.g., `gpc install-skills` running `git` since v1.3.0; `npx skills add` before), it does not pass through `process.env`. Instead it builds an explicit env containing only an allowlist of non-sensitive keys: `PATH`, `HOME`, `USER`, `TMPDIR`, `LANG`, `LC_ALL`, the proxy variables and the CA bundle variables (`SSL_CERT_FILE`, `SSL_CERT_DIR`, `GIT_SSL_CAINFO`), plus `GIT_TERMINAL_PROMPT=0`.
 
 `GPC_SERVICE_ACCOUNT`, `GOOGLE_APPLICATION_CREDENTIALS`, CI tokens, and any other secrets present in the parent process environment are never forwarded to subprocesses.
 

@@ -8,7 +8,7 @@ These apply across all apps in the developer account. Values are Google's `Devel
 
 | Permission | Description |
 |-----------|-------------|
-| `CAN_SEE_ALL_APPS` | See all apps in the account |
+| `CAN_SEE_ALL_APPS` | Deprecated by Google: use `CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL` |
 | `CAN_VIEW_NON_FINANCIAL_DATA_GLOBAL` | View app info, listings, stats |
 | `CAN_VIEW_FINANCIAL_DATA_GLOBAL` | View financial data and reports |
 | `CAN_VIEW_APP_QUALITY_GLOBAL` | View vitals and app quality |
@@ -21,15 +21,17 @@ These apply across all apps in the developer account. Values are Google's `Devel
 | `CAN_MANAGE_DRAFT_APPS_GLOBAL` | Create and edit draft apps |
 | `CAN_MANAGE_APP_CONTENT_GLOBAL` | Manage policy declarations (App content) |
 | `CAN_MANAGE_DEEPLINKS_GLOBAL` | Manage deep links |
+| `CAN_VIEW_CONNECTED_APPS_GLOBAL` | View connected apps in Play Console |
+| `CAN_EDIT_CONNECTED_APPS_GLOBAL` | Edit connected apps in Play Console |
 | `CAN_MANAGE_PERMISSIONS_GLOBAL` | Manage users and permissions (admin) |
 | `CAN_EDIT_GAMES_GLOBAL`, `CAN_PUBLISH_GAMES_GLOBAL` | Play Games Services |
-| `CAN_CREATE_MANAGED_PLAY_APPS_GLOBAL`, `CAN_CHANGE_MANAGED_PLAY_SETTING_GLOBAL` | Managed Google Play |
+| `CAN_CREATE_MANAGED_PLAY_APPS_GLOBAL`, `CAN_CHANGE_MANAGED_PLAY_SETTING_GLOBAL` (deprecated) | Managed Google Play |
 
 ## Per-app permissions (`--grant`, and `--permissions` on `gpc grants create|update`)
 
-Scoped to one app. Format for `--grant`: `com.example.app:PERM1,PERM2`. Values are Google's `AppLevelPermission` enum: the names above without `_GLOBAL`, plus `CAN_ACCESS_APP`, and without the account-only ones (see all apps, games, Managed Play):
+Scoped to one app. Format for `--grant`: `com.example.app:PERM1,PERM2`. Values are Google's `AppLevelPermission` enum: the names above without `_GLOBAL`, plus `CAN_ACCESS_APP`, and without the account-only ones (see all apps, games, Managed Play, connected apps):
 
-`CAN_ACCESS_APP`, `CAN_VIEW_NON_FINANCIAL_DATA`, `CAN_VIEW_FINANCIAL_DATA`, `CAN_VIEW_APP_QUALITY`, `CAN_MANAGE_ORDERS`, `CAN_REPLY_TO_REVIEWS`, `CAN_MANAGE_PUBLIC_LISTING`, `CAN_MANAGE_PUBLIC_APKS`, `CAN_MANAGE_TRACK_APKS`, `CAN_MANAGE_TRACK_USERS`, `CAN_MANAGE_DRAFT_APPS`, `CAN_MANAGE_APP_CONTENT`, `CAN_MANAGE_DEEPLINKS`, `CAN_MANAGE_PERMISSIONS`.
+`CAN_VIEW_NON_FINANCIAL_DATA`, `CAN_VIEW_FINANCIAL_DATA`, `CAN_VIEW_APP_QUALITY`, `CAN_MANAGE_ORDERS`, `CAN_REPLY_TO_REVIEWS`, `CAN_MANAGE_PUBLIC_LISTING`, `CAN_MANAGE_PUBLIC_APKS`, `CAN_MANAGE_TRACK_APKS`, `CAN_MANAGE_TRACK_USERS`, `CAN_MANAGE_DRAFT_APPS`, `CAN_MANAGE_APP_CONTENT`, `CAN_MANAGE_DEEPLINKS`, `CAN_MANAGE_PERMISSIONS`, and `CAN_ACCESS_APP` (deprecated by Google: grant a narrower permission, or `CAN_VIEW_NON_FINANCIAL_DATA` for read-only access).
 
 ### Examples
 

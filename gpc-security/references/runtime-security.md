@@ -42,19 +42,20 @@ function redactPath(path: string): string {
 
 ### Env allowlist — subprocess spawning
 
-**File:** `packages/cli/src/commands/install-skills.ts`
+**File:** `packages/cli/src/skills-installer.ts` (v1.3.0+; before v1.3.0 `install-skills.ts` spawned `npx skills add`)
 
-When spawning a subprocess (e.g., `npx skills add`), GPC builds an explicit `safeEnv` object rather than passing through `process.env`. Only these keys are forwarded:
+`gpc install-skills` runs `git` (init, a shallow fetch of one pinned commit, checkout, rev-parse) with `execFileSync` and an explicit env instead of `process.env`. Only these keys are forwarded, plus `GIT_TERMINAL_PROMPT=0` so a missing repository can never open a credential prompt:
 
 ```
-PATH, HOME, USER, SHELL, TMPDIR, LANG, LC_ALL,
-NODE_ENV, NODE_PATH, NODE_OPTIONS, NODE_EXTRA_CA_CERTS,
-npm_config_registry, npm_config_cache,
+PATH, HOME, USER, TMPDIR, LANG, LC_ALL,
 HTTPS_PROXY, HTTP_PROXY, NO_PROXY,
-https_proxy, http_proxy, no_proxy
+https_proxy, http_proxy, no_proxy,
+SSL_CERT_FILE, SSL_CERT_DIR, GIT_SSL_CAINFO
 ```
 
 This prevents the subprocess from inheriting sensitive variables (`GPC_SERVICE_ACCOUNT`, `GOOGLE_APPLICATION_CREDENTIALS`, CI tokens, etc.) that happen to be set in the parent environment.
+
+Supply-chain property (v1.3.0+): no npm package runs during a skills install. GPC fetches the gpc-skills commit pinned in that GPC version (a full sha, never a branch or tag), checks that the checked-out HEAD equals it (`SKILLS_PIN_MISMATCH` otherwise, nothing installed), copies only `gpc-*` folders and skips symlinks inside them. A custom `--repo` requires `--ref <full sha>`.
 
 Pattern for new subprocess calls:
 
@@ -66,7 +67,7 @@ for (const [k, v] of Object.entries(process.env)) {
     safeEnv[k] = v;
   }
 }
-execFileSync("npx", args, { env: safeEnv });
+execFileSync("git", args, { env: safeEnv });
 ```
 
 ## Finding catalog (v0.9.74)
@@ -168,7 +169,7 @@ const safeUrl = `${parsed.protocol}//${parsed.host}${parsed.pathname}`;
 ### F-06: Skills installer env passthrough
 
 **Severity:** Medium
-**File:** `packages/cli/src/commands/install-skills.ts`
+**File:** `packages/cli/src/commands/install-skills.ts` (v0.9.74; the installer moved to `skills-installer.ts` and runs `git` instead of `npx` since v1.3.0, with the same allowlist pattern)
 **Threat:** `execFileSync("npx", args, { env: process.env })` would pass `GPC_SERVICE_ACCOUNT`, `GOOGLE_APPLICATION_CREDENTIALS`, and any other secrets to the npx subprocess.
 
 **Fix:** Replaced with an explicit env allowlist (see "Env allowlist" design convention above).

@@ -80,6 +80,8 @@ A 403 on `gpc vitals` or `gpc anomalies list` means the Play Developer Reporting
 | `RELEASE_NOT_FOUND` | No release on track | Check with `gpc releases status` |
 | `RELEASES_USAGE_ERROR` | Rollout outside 1-100 | `--rollout` and `--to` are percentages (1-100): `--rollout 10`, not `0.1` |
 | `RELEASE_STATUS_CONFLICT` | `--status` conflicts with `--rollout` (exit 2, v1.2.1+, before any upload) | Drop `--status`: a partial rollout is sent as `inProgress`, `--rollout 100` as `completed` |
+| `RELEASE_INVALID_FRACTION` | `tracks update --file`: a `userFraction` outside 0 to 1 (exit 2, v1.3.0+, before any edit) | Use a decimal such as `0.1` for 10%, or remove it to release to everyone |
+| `TRACK_MISSING_VERSION_CODES` | `tracks update --file`: a release with no `versionCodes` (exit 2, before any edit) | Add at least one versionCode to each release in the file |
 | `PROMOTE_NO_SOURCE` | Source track empty | Upload to source track first |
 | `EDIT_CONFLICT` | Another edit is open | Only one edit at a time |
 
@@ -126,6 +128,36 @@ Emitted by `gpc subscriptions offers create|update` (checked locally, nothing se
 | `SUBSCRIPTION_ETAG_BLANK` | 2 | `--etag` was passed empty | Pass the etag from `subscription get --output json`, or omit `--etag` |
 
 Google documents the targeting failures by status only, so GPC uses `OFFER_*`/`SUBSCRIPTION_EXPIRED` only when Google's message names the cause. Anything else passes through as `API_HTTP_400` with Google's text in `details`.
+
+## Plan transition errors (v1.3.0+, experimental)
+
+Emitted by `gpc purchases subscription schedule-transition`. Local input errors are checked before any request; GPC reads the purchase first and stops before scheduling when the state rules it out.
+
+| Code | Exit | Message | Fix |
+|------|------|---------|-----|
+| `TRANSITION_MODE_REQUIRED` / `TRANSITION_MODE_INVALID` | 2 | `--mode` missing or not `tentative`/`definite` | Pass `--mode tentative` (cancellable) or `--mode definite` (never cancellable) |
+| `TRANSITION_TIME_REQUIRED` / `TRANSITION_TIME_CONFLICT` | 2 | Neither or both of `--effective-after` and `--in-days` | Pass exactly one |
+| `TRANSITION_TIME_INVALID` | 2 | `--in-days` not a whole number, or `--effective-after` not RFC 3339 with a zone | e.g. `--in-days 365` or `--effective-after 2027-09-01T00:00:00Z` |
+| `TRANSITION_TIME_OUT_OF_RANGE` | 2 | The time is not 30 to 397 days ahead | Pick a time inside Google's window |
+| `TRANSITION_TARGET_MISSING` | 4 | The purchase's base plan had no `transitionTargetConfig` when it was bought | Set the target on the base plan; it covers new purchases only |
+| `TRANSITION_ALREADY_SCHEDULED` | 4 | The purchase already has a transition | Tentative: `cancel-transition`, then schedule again |
+| `TRANSITION_ALREADY_COMPLETED` | 4 | Google allows one transition per purchase | Nothing to do for this purchase |
+| `TRANSITION_PRECONDITION_FAILED` | 4 | Google refused with FAILED_PRECONDITION (stale `--etag`, or the state changed) | Re-read with `gpc purchases subscription get <token> --output json` and retry |
+
+## Skills install errors (v1.3.0+)
+
+Emitted by `gpc install-skills`, which fetches one pinned gpc-skills commit with `git`.
+
+| Code | Exit | Message | Fix |
+|------|------|---------|-----|
+| `GIT_NOT_FOUND` | 1 | `git` is not installed or not on PATH | Install git and run again |
+| `SKILLS_REPO_INVALID` | 2 | `--repo` is not `owner/name` | e.g. `--repo yasserstudio/gpc-skills` |
+| `SKILLS_REF_REQUIRED` | 2 | A custom `--repo` without `--ref` | Pass `--ref <full commit sha>` you have reviewed |
+| `SKILLS_REF_INVALID` | 2 | `--ref` is not a full 40-character sha | Branches and tags move; copy the full sha |
+| `SKILLS_COMMIT_NOT_FOUND` | 2 | No such repository or commit | Check `--repo`/`--ref`; the commit must be pushed |
+| `SKILLS_FETCH_FAILED` | 5 | The fetch failed for another reason (network) | Check internet access and retry |
+| `SKILLS_PIN_MISMATCH` | 1 | The checked-out commit is not the one requested; nothing was installed | Run again; report it if it repeats |
+| `SKILL_NOT_FOUND` | 2 | `--skill` names a skill not in that commit | `gpc install-skills --list` |
 
 ## External transaction refund errors (v0.9.99+)
 

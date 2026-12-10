@@ -1,9 +1,9 @@
 ---
 name: gpc-preflight
 description: "Use when scanning an AAB or APK for Google Play policy compliance before submission, or checking signing key consistency across releases. Trigger when the user mentions preflight, compliance check, policy scan, pre-submission check, signing key consistency, certificate mismatch, or wants to verify their AAB/APK meets Google Play requirements. Also trigger for questions about restricted permissions, target SDK requirements, 64-bit compliance, hardcoded secrets detection, Data Safety form reminders, foreground service declarations, or App content declarations."
-compatibility: "GPC v0.9.82+. v1.1.0+ adds the Google Play Billing Library version check (billing-library-deprecated, billing-library-version-unknown; AAB only). v1.0.0-rc.1+ adds native-libs-16kb-unchecked, a warning raised when the 512-library read cap meant not every native library could be checked for 16 KB alignment. v0.9.99+ estimates the per-device download of an AAB (default threshold 200 MB) and reports foreground-service-type-missing once as a warning; manifest checks run on AABs only (APK manifests are binary XML). v0.9.94+ adds the App content declaration advisory. v0.9.66+ for signing consistency. v0.9.65+ for April 2026 policy rules. APK support added in v0.9.47. AAB/APK scans are entirely offline; signing consistency requires auth. v1.0.1+ cites Google's October 29, 2026 policy dates (contacts and precise location mandatory for Android 17 targets on January 27, 2027, with Play Console declarations; READ_CALL_LOG phone verification ends January 27, 2027). Commands and flags checked against the GPC v1.1.0 command tree (gpc-skills v1.36.0)."
+compatibility: "GPC v0.9.82+. v1.1.0+ adds the Google Play Billing Library version check (billing-library-deprecated, billing-library-version-unknown; AAB only). v1.0.0-rc.1+ adds native-libs-16kb-unchecked, a warning raised when the 512-library read cap meant not every native library could be checked for 16 KB alignment. v0.9.99+ estimates the per-device download of an AAB (default threshold 200 MB) and reports foreground-service-type-missing once as a warning; manifest checks run on AABs only (APK manifests are binary XML). v0.9.94+ adds the App content declaration advisory. v0.9.66+ for signing consistency. v0.9.65+ for April 2026 policy rules. APK support added in v0.9.47. AAB/APK scans are entirely offline; signing consistency requires auth. v1.0.1+ cites Google's October 29, 2026 policy dates (contacts and precise location mandatory for Android 17 targets on January 27, 2027, with Play Console declarations; READ_CALL_LOG phone verification ends January 27, 2027). v1.3.0+ adds size-dex-optimization, targetSdk-api37-upcoming, large-screen-restrictions-ignored and policy-manage-contacts-declaration. Commands and flags checked against the GPC v1.3.0 command tree (gpc-skills v1.38.0)."
 metadata:
-  version: 1.8.2
+  version: 1.9.0
 ---
 
 # GPC Preflight Scanner
@@ -76,6 +76,8 @@ For an AAB, `size-over-limit` estimates what **one device** downloads, the way G
 
 `native-libs-large` (native-libs scanner) and `size-large-native` likewise measure the largest single ABI for an AAB.
 
+`size-dex-optimization` (v1.3.0+, size scanner): uncompressed `.dex` bytes summed over every module (AAB `<module>/dex/*.dex`, APK root `classes*.dex`) above 10 MB (decimal). Google Play requires 25% optimization/shrinking/obfuscation coverage from Feb 15, 2027 (games: above 50 MB, category not visible offline). **warning** when an AAB lacks `BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map` (built without R8 or ProGuard), else **info**; APKs always **info**. Coverage itself is only in Play Console's app bundle explorer.
+
 **APK scans:** manifest checks (manifest, permissions, policy, privacy scanners) currently run on AABs only. An APK's binary-XML manifest is not decoded yet, so an APK scan reports "Manifest could not be fully parsed" and runs the rest. Scan the AAB you upload for full coverage.
 
 ## Exit codes
@@ -89,6 +91,8 @@ For an AAB, `size-over-limit` estimates what **one device** downloads, the way G
 | Rule ID | Severity | What |
 |---------|----------|------|
 | targetSdk-below-minimum | critical | targetSdkVersion < 36 |
+| targetSdk-api37-upcoming | info | targetSdkVersion below 37 (and at or above the minimum): Play requires API 37 for new apps and updates from August 2027 (v1.3.0+) |
+| large-screen-restrictions-ignored | info | Activities with a locked screenOrientation, resizeableActivity=false or min/maxAspectRatio, which Android 16+ ignores on 600dp+ displays (no opt-out at API 37); games exempt (v1.3.0+) |
 | debuggable-true | critical | android:debuggable="true" |
 | testOnly-true | critical | android:testOnly="true" |
 | missing-arm64 | critical | 32-bit ARM without 64-bit |
@@ -101,6 +105,7 @@ For an AAB, `size-over-limit` estimates what **one device** downloads, the way G
 | health-connect-granular | warning/info | READ_ALL_HEALTH_DATA; warning on targetSdk >= 36, info otherwise (v0.9.65+, April 2026 policy) |
 | policy-app-content-declaration | info | Any `FOREGROUND_SERVICE*` permission; reminder that Play Console -> Policy -> App content needs the matching declaration (v0.9.94+) |
 | policy-local-network-declaration | info | `ACCESS_LOCAL_NETWORK` on targetSdk >= 37; Play Console declaration required from Aug 25, 2027, only when device pickers are insufficient (v1.1.0+) |
+| policy-manage-contacts-declaration | info | `MANAGE_CONTACTS` (any targetSdk); Play Console declaration required from Aug 25, 2027, only when contact pickers and intents are insufficient (v1.3.0+) |
 | native-libs-16kb-unchecked | warning | Not every native library could be checked for 16 KB alignment (v1.0.0-rc.1+) |
 | billing-library-deprecated | error/warning/info | Google Play Billing Library major past or near Google's deadline, rated on the scan date (v1.1.0+) |
 | billing-library-version-unknown | info | App holds `com.android.vending.BILLING` but the manifest has no readable Billing Library version (v1.1.0+) |
